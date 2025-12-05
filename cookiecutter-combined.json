@@ -1,0 +1,28 @@
+{
+    "repository_name": "repository-name",
+    "service": "service_api",
+    "github_team_name": "fabric-dev",
+    "fabric_id": "fabric",
+    "service_name": "repository-name",
+    "product_name": "Unknown",
+    "language": "python",
+    "framework": "fastapi",
+    "repository_description": "A brief description of the service",
+    "github_topics": {
+        "list": [
+            "python",
+            "rest",
+            "api",
+            "fastapi",
+            "wexfabric"
+        ]
+    },
+    "tags": {
+        "pci": "no",
+        "scope": "internal",
+        "type": "backend",
+        "containerized": "yes",
+        "api-type": "rest"
+    },
+    "linting_required": "true"
+}

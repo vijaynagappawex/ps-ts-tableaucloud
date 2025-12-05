@@ -1,0 +1,27 @@
+name: Continuous Delivery
+
+on:
+  workflow_call:
+    inputs:
+      image-tag:
+        required: true
+        type: string
+
+jobs:
+  cd:
+    runs-on: {{ cookiecutter.fabric_id }}-dev
+{%- raw %}
+    steps:
+      - name: Checkout Repo
+        uses: actions/checkout@v3
+
+      - name: Docker Build
+        uses: wexinc/shared-actions/fabric/docker-build@v1
+        with:
+          image_tag: ${{ inputs.image-tag }}
+
+      - name: Publish Image
+        uses: wexinc/shared-actions/fabric/artifactory-docker-deploy@v1
+        with:
+          image_tag: ${{ inputs.image-tag }}
+{%- endraw %}

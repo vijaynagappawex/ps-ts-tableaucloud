@@ -1,0 +1,44 @@
+{%- raw -%}
+name: CI/CD Pipeline
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+jobs:
+  continuous-integration:
+    uses: ./.github/workflows/ci.yml
+    with:
+      python-version: "3.11"
+      poetry-version: "1.4.1"
+
+  release-tag:
+    if: github.event_name == 'push'
+    needs: continuous-integration
+    uses: ./.github/workflows/release-tag.yml
+    secrets: inherit
+
+  continuous-delivery:
+    needs: release-tag
+    if: needs.release-tag.result == 'success'
+    uses: ./.github/workflows/cd.yml
+    with:
+      image-tag: ${{ needs.release-tag.outputs.version }}
+    secrets: inherit
+
+  trigger-opslevel-deploy:
+{%- endraw %}
+    runs-on: {{ cookiecutter.fabric_id }}-dev
+{%- raw %}
+    needs: continuous-delivery
+    if: needs.continuous-delivery.result == 'success'
+    steps:
+      - name: Trigger OpsLevel Deploy
+        uses: wexinc/shared-actions/opslevel/trigger-deploy@v1
+        with:
+          opslevel_deploy_url: ${{ secrets.OPSLEVEL_DEPLOY_URL }}
+          environment: Artifactory
+          description: Artifactory
+{%- endraw %}
