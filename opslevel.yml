@@ -1,0 +1,26 @@
+---
+version: 1
+service:
+  name: fabric-python-api-template
+  lifecycle: pre-alpha
+  tier: tier_4
+  product: WEX Fabric
+  owner: fabric-dev
+  language: python
+  framework: cookiecutter
+  description: Fabric Python API Template
+  aliases:
+    - wexinc/fabric-python-api-template
+  tags:
+    - key: pci
+      value: no
+    - key: scope
+      value: internal
+    - key: type
+      value: devops
+    - key: containerized
+      value: no
+  repositories:
+    - name: wexinc/fabric-python-api-template
+      path: "/"
+      provider: github

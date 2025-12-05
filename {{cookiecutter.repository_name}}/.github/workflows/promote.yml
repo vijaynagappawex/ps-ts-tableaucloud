@@ -1,0 +1,61 @@
+name: Promote image to prod
+
+#
+# Description:
+# Workflow for promoting a Docker image to prod artifactory. Performs a scan of the image for vulnerabilities
+# before promoting it.
+# 
+# Instructions:
+# Triggered manually in Github via Actions > Promote image to prod > Run workflow.
+#
+# Documentation:
+# https://docs.github.com/en/actions/learn-github-actions/workflow-syntax-for-github-actions
+#
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_tag:
+        description: The tag of the Docker image to promote
+        required: true
+      target_tag:
+        description: The tag of the promoted Docker image, defaults to the source tag
+        required: false
+      artifactory_url:
+        description: The URL of the Artifactory instance to promote to
+        required: true
+        default: "usartifactorywexinc.jfrog.io"
+      artifactory_region:
+        description: The region of the Artifactory instance to promote to
+        required: true
+        default: "us"
+
+jobs:
+  scan: # Scans the image for vulnerabilities
+    runs-on: {{ cookiecutter.fabric_id }}-dev
+    steps:
+{%- raw %}
+      - name: Scan
+        uses: wexinc/shared-actions/fabric/docker-scan@v1
+        with:
+          image_name: ${{ github.event.repository.name }}
+          image_tag: ${{ inputs.source_tag }}
+          artifactory_url: ${{ inputs.artifactory_url }}
+          artifactory_region: ${{ inputs.artifactory_region }}
+          pull_if_required: true
+{%- endraw %}
+
+  promote: # Promotes the image to prod artifactory
+    runs-on: {{ cookiecutter.fabric_id }}-dev
+    needs: scan
+{%- raw %}
+    steps:
+      - name: Promote Container
+        uses: wexinc/shared-actions/fabric/artifactory-docker-promote@v1
+        with:
+          source_tag: ${{ inputs.source_tag }}
+          target_tag: ${{ inputs.target_tag == '' && inputs.source_tag || inputs.target_tag }}
+          image_name: ${{ github.event.repository.name }}
+          artifactory_url: ${{ inputs.artifactory_url }}
+          region: ${{ inputs.artifactory_region }}
+{% endraw %}

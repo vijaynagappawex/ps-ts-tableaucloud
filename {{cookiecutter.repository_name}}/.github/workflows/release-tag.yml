@@ -1,0 +1,32 @@
+{%- raw -%}
+name: Release
+
+on:
+  workflow_call:
+    outputs:
+      version:
+        description: "released version"
+        value: ${{ jobs.release.outputs.version }}
+
+env:
+  GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+jobs:
+  release:
+{%- endraw %}
+    runs-on: {{ cookiecutter.fabric_id }}-dev
+{%- raw %}
+    outputs:
+      version: ${{ steps.release_step.outputs.tag_name }}
+    steps:
+      - name: Checkout Repo
+        uses: actions/checkout@v3
+
+      - name: Tag Release
+        id: release_step
+        uses: rymndhng/release-on-push-action@v0.28.0
+        with:
+          bump_version_scheme: patch
+          tag_prefix: ""
+          use_github_release_notes: true
+{%- endraw %}

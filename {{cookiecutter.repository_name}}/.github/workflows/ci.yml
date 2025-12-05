@@ -1,0 +1,53 @@
+name: Continuous Integration
+
+on:
+  workflow_call:
+    inputs:
+      python-version:
+        required: true
+        type: string
+      poetry-version:
+        required: true
+        type: string
+
+jobs:
+{%- raw %}
+  api-ci:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repo
+        uses: actions/checkout@v3
+
+      - uses: actions/setup-python@v4
+        with:
+          python-version: ${{ inputs.python-version }}
+
+      - name: Install Poetry
+        uses: abatilo/actions-poetry@v2
+        with:
+          poetry-version: ${{ inputs.poetry-version }}
+
+      - name: Install Dependencies
+        run: |
+          poetry install
+
+      - name: Run Tests
+        run: make test DEV_ENV="local"
+{%- endraw %}
+
+  docker-ci:
+    runs-on: {{ cookiecutter.fabric_id }}-dev
+{%- raw %}
+    steps:
+      - name: Checkout Repo
+        uses: actions/checkout@v3
+
+      - name: Docker Build
+        uses: wexinc/shared-actions/fabric/docker-build@v1
+
+      - name: Scan
+        uses: wexinc/shared-actions/fabric/docker-scan@v1
+        with:
+          image_name: ${{ github.event.repository.name }}
+          image_tag: ${{ github.sha }}
+{%- endraw %}

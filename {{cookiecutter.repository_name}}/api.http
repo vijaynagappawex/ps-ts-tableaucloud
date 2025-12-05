@@ -1,0 +1,18 @@
+{%- raw -%}
+@hostname = localhost
+@port = 8000
+@host = {{hostname}}:{{port}}
+@contentType = application/json
+
+###
+GET http://{{host}}/healthy
+
+###
+POST http://{{host}}/v1/echo
+Content-Type: {{contentType}}
+
+{
+  "hello": "world",
+  "foo": "bar"
+}
+{%- endraw %}

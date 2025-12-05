@@ -1,0 +1,38 @@
+---
+####################
+# Global RepositorySettings: https://github.com/probot/settings#usage
+# Global WEX Settings: https://github.com/wexinc/global-settings
+####################
+_extends: '.github:.github/settings.yml'
+
+#Set these to your values so that your topics and description are correct
+repository:
+  description: Fabric Python API Template
+  topics: template, python, wexfabric
+  default_branch: main
+
+teams:
+  # The permission to grant the team. Can be one of:
+  # * `pull` - can pull, but not push to or administer this repository.
+  # * `push` - can pull and push, but not administer this repository.
+  # * `admin` - can pull, push and administer this repository.
+  # * `maintain` - Recommended for project managers who need to manage the repository without access to sensitive or
+  #                destructive actions.
+  # * `triage` - Recommended for contributors who need to proactively manage issues and pull requests without write
+  #              access.
+  - name: technology
+    permission: push
+  - name: fabric-dev
+    permission: push
+
+branches:
+  - name: main
+    # Branch Protection settings. Set to null to disable
+    protection:
+      # null because we need to commit the changes
+      # through the rename-variables workflow.
+      required_status_checks: null
+      restrictions: null
+      required_pull_request_reviews: null
+      enforce_admins: false
+      required_linear_history: true
